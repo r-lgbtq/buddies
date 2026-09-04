@@ -12,7 +12,7 @@ library(glue)
 
 # Will need to update URL for each round
 # !!! ONCE READ IN, IMMEDIATELY PUT BACK TO "URL" TO AVOID CHECKING ACTUAL URL INTO GITHUB !!!
-url <- "URL"
+url <- "URL" # N.B. this is the linked sheet URL, not the form URL!
 
 buddy_form <- read_sheet(url)
 
@@ -169,16 +169,19 @@ make_buddies <- function(buddy_df, avoid = NULL, seed = 1) {
   # write updated_buddy_pairs to previous_buddy_pairs.csv
   write_csv(updated_buddy_pairs, "previous_buddy_pairs.csv")
 
-  # write buddy_pairs to YYYY-MM_buddy_pairs.csv
+  # write buddy_pairs to pairs/YYYY-MM_buddy_pairs.csv
   # where YYYY is the current year and MM is the current month
   write_csv(
     buddy_pairs,
-    paste0(format(Sys.Date(), "%Y-%m"), "_buddy_pairs.csv")
+    paste0("pairs/", format(Sys.Date(), "%Y-%m"), "_buddy_pairs.csv")
   )
 
-  # write buddy_df to YYYY-MM_buddy_df.csv
+  # write buddy_df to pairs/YYYY-MM_buddy_df.csv
   # where YYYY is the current year and MM is the current month
-  write_csv(buddy_df, paste0(format(Sys.Date(), "%Y-%m"), "_buddy_df.csv"))
+  write_csv(
+    buddy_df,
+    paste0("pairs/", format(Sys.Date(), "%Y-%m"), "_buddy_df.csv")
+  )
 
   # return a list with buddy_pairs, buddy_df, and seed
   return(list(
@@ -195,6 +198,13 @@ buddies <- make_buddies(buddy_df, avoid = avoid, seed = 1)
 buddy_df <- buddies$buddy_df
 buddy_pairs <- buddies$buddy_pairs
 buddy_pairs
+
+buddy_df <- buddy_df |>
+  replace_na(list(
+    pronouns = "*not given*",
+    times = "*not given*",
+    last_name = ""
+  ))
 
 
 # prepare data for emailing -----------------------------------------------
